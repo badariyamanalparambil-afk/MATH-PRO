@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Math Tutor Pro (Class 5–6)</title>
+
+<!-- Razorpay Checkout -->
+<script src="https://checkout.razorpay.com/v1/checkout.js"></script>
+
+<style>
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: linear-gradient(to bottom, #667eea, #764ba2);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 100vh;
+}
+.app {
+  background: white;
+  width: 360px;
+  padding: 20px;
+  border-radius: 20px;
+  box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+  text-align: center;
+}
+select, input {
+  width: 90%;
+  padding: 10px;
+  margin: 8px 0;
+  border-radius: 8px;
+}
+button {
+  width: 90%;
+  padding: 12px;
+  margin-top: 10px;
+  border: none;
+  border-radius: 10px;
+  background: #4CAF50;
+  color: white;
+  font-size: 16px;
+}
+button:hover { background: #43a047; }
+.lock { color: red; font-weight: bold; }
+.info {
+  display: flex;
+  justify-content: space-between;
+  margin: 10px;
+}
+#question { font-size: 18px; margin: 10px; }
+</style>
+</head>
+<body>
+
+<div class="app">
+<h2>📘 Math Tutor Pro</h2>
+
+<select id="topic">
+  <option value="">Select Topic</option>
+  <option value="free">Addition (Free)</option>
+  <option value="premium">Fractions & Percentages 🔒</option>
+</select>
+
+<div class="info">
+  <div>⏱ <span id="time">15</span>s</div>
+  <div>⭐ <span id="score">0</span></div>
+</div>
+
+<p id="question">Choose a topic</p>
+<input type="number" id="answer" placeholder="Your Answer">
+
+<button onclick="submitAnswer()">Submit</button>
+<button onclick="payNow()">Unlock Premium ₹99</button>
+
+<p class="lock" id="lockMsg"></p>
+<p id="result"></p>
+</div>
+
+<script>
+let correctAnswer = null;
+let score = 0;
+let premiumUnlocked = false;
+let timeLeft = 15;
+let timer;
+
+function startTimer() {
+  clearInterval(timer);
+  timeLeft = 15;
+  document.getElementById("time").innerText = timeLeft;
+  timer = setInterval(() => {
+    timeLeft--;
+    document.getElementById("time").innerText = timeLeft;
+    if (timeLeft === 0) {
+      clearInterval(timer);
+      document.getElementById("result").innerText = "⏰ Time Up!";
+      setTimeout(generateQuestion, 1000);
+    }
+  }, 1000);
+}
+
+function generateQuestion() {
+  const topic = document.getElementById("topic").value;
+  document.getElementById("lockMsg").innerText = "";
+  document.getElementById("result").innerText = "";
+  correctAnswer = null;
+
+  if (topic === "free") {
+    let a = Math.floor(Math.random() * 50);
+    let b = Math.floor(Math.random() * 50);
+    correctAnswer = a + b;
+    question.innerText = `${a} + ${b} = ?`;
+  }
+
+  if (topic === "premium") {
+    if (!premiumUnlocked) {
+      question.innerText = "🔒 Premium Locked";
+      document.getElementById("lockMsg").innerText =
+        "Pay ₹99 to unlock premium questions";
+      return;
+    }
+    let p = Math.floor(Math.random() * 20) + 1;
+    correctAnswer = p * 5;
+    question.innerText = `What is ${p}% of 500?`;
+  }
+
+  startTimer();
+}
+
+function submitAnswer() {
+  if (correctAnswer === null) return;
+
+  const userAnswer = Number(document.getElementById("answer").value);
+  clearInterval(timer);
+
+  if (userAnswer === correctAnswer) {
+    result.innerText = "✅ Correct!";
+    score++;
+  } else {
+    result.innerText = `❌ Correct: ${correctAnswer}`;
+  }
+  document.getElementById("score").innerText = score;
+  document.getElementById("answer").value = "";
+
+  setTimeout(generateQuestion, 1200);
+}
+
+/* Razorpay Payment */
+function payNow() {
+  var options = {
+    "key": "rzp_test_1234567890",   // 🔴 REPLACE with your Razorpay Test Key
+    "amount": 9900,
+    "currency": "INR",
+    "name": "Math Tutor Pro",
+    "description": "Premium Access",
+    "handler": function (response) {
+      premiumUnlocked = true;
+      alert("Payment Successful! Premium Unlocked 🎉");
+      generateQuestion();
+    },
+    "theme": { "color": "#4CAF50" }
+  };
+  var rzp = new Razorpay(options);
+  rzp.open();
+}
+
+document.getElementById("topic").addEventListener("change", generateQuestion);
+</script>
+
+</body>
+</html>
